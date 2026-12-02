@@ -1,4 +1,7 @@
-"""Configurações centralizadas da aplicação Flask."""
+"""Configurações centralizadas da aplicação Flask.
+
+Define ambiente, segurança dos cookies, duração da sessão e caminho do banco SQLite.
+"""
 
 import os
 from pathlib import Path
@@ -24,3 +27,5 @@ class TestConfig(Config):
     """Configurações separadas por ambiente e por testes automatizados."""
     TESTING = True
     SECRET_KEY = "chave-local-apenas-para-testes"
+
+# O diretório instance pertence à aplicação e guarda dados que não devem ser versionados.

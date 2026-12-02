@@ -12,6 +12,7 @@
         <div class="page-content auth-page">
             <section class="welcome-row"><div><p class="eyebrow">Conta institucional</p><h1>Cadastrar usuário</h1></div></section>
             <div class="flash-list">{% for category, message in get_flashed_messages(with_categories=true) %}<div class="flash-message {{ category }}" role="alert">{{ message }}</div>{% endfor %}</div>
+            {# Bloco: coleta os dados da nova conta e envia o token CSRF junto ao formulário. #}
             <form method="post" action="{{ url_for('auth.cadastrar_usuario') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="form-grid">

@@ -28,6 +28,8 @@ def create_app(test_config=None):
     if not app.config.get("SECRET_KEY"):
         app.config["SECRET_KEY"] = "chave-local-apenas-para-testes" if app.config.get("TESTING") else "chave-local-apenas-para-desenvolvimento"
 
+    # Bloco: configuração de segurança e repositórios usados pela aplicação.
+    # Carrega configurações padrão e permite que testes substituam valores específicos.
     repositorio = test_config.get("USUARIO_REPOSITORY") if test_config else None
     app.config["USUARIO_REPOSITORY"] = repositorio or UsuarioRepository(app.config["DATABASE"])
 

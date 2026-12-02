@@ -1,4 +1,7 @@
-"""Modelos e regras de domínio do sistema hospitalar."""
+"""Modelos e regras de domínio do sistema hospitalar.
+
+Este módulo define quais classes do domínio ficam disponíveis para os demais módulos.
+"""
 
 from .usuario import UsuarioRepository
 from .paciente import Paciente, PacienteManager, SQLitePacienteRepository

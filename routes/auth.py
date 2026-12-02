@@ -1,4 +1,8 @@
-"""Rotas de autenticação, proteção de sessão e cadastro administrativo."""
+"""Rotas de autenticação, proteção de sessão e cadastro administrativo.
+
+Este módulo concentra login, logout, cadastro de contas, perfil e validação CSRF.
+As operações consultam o repositório configurado pela aplicação Flask.
+"""
 
 import hmac
 import secrets
@@ -78,11 +82,8 @@ def logout():
 
 @auth_bp.route("/usuarios/cadastrar", methods=["GET", "POST"])
 def cadastrar_usuario():
-    # Permite o primeiro cadastro público; novas contas não ficam abertas sem sessão.
+    # Permite que visitantes criem suas próprias contas de acesso.
     repositorio = current_app.config["USUARIO_REPOSITORY"]
-    if repositorio.contar_usuarios() > 0 and not session.get("usuario_id"):
-        flash("Faça login para criar uma conta com acesso ao sistema.", "aviso")
-        return redirect(url_for("auth.login"))
 
     if request.method == "POST":
         nome = request.form.get("nome", "").strip()

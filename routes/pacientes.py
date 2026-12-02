@@ -1,4 +1,8 @@
-"""Rotas HTTP para cadastro, consulta, atualização, exclusão e verificação."""
+"""Rotas HTTP de cadastro, consulta, atualização, exclusão e verificação.
+
+Cada rota traduz os dados HTTP enviados pelo navegador para chamadas do PacienteManager
+e apresenta os resultados usando os templates Jinja.
+"""
 
 from flask import Blueprint, current_app, flash, render_template, request
 
@@ -111,5 +115,5 @@ def verificar():
             flash(str(erro), "erro")
         else:
             flash("CPF já cadastrado no sistema." if cadastrado else "CPF disponível para cadastro.",
-                  "sucesso" if cadastrado else "aviso")
+                "sucesso" if cadastrado else "aviso")
     return render_template("pacientes_flask.html", modo="verificar", cadastrado=cadastrado, cpf=cpf)

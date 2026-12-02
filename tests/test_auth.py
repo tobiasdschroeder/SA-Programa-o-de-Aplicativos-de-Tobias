@@ -22,6 +22,9 @@ class RepositorioUsuarioTeste:
             return {"id": 1, "nome": "Usuário Teste", "usuario": "teste", "ativo": 1}
         return None
 
+    def criar_usuario(self, nome, usuario, senha):
+        return 2
+
     def atualizar_usuario(self, usuario_id, nome, usuario, senha=None):
         return None
 
@@ -140,6 +143,20 @@ class WebAuthTests(unittest.TestCase):
         resposta = self.client.get("/login")
         self.assertEqual(resposta.status_code, 200)
         self.assertIn("Cadastrar-se", resposta.get_data(as_text=True))
+
+    def test_visitante_pode_cadastrar_com_conta_existente(self):
+        resposta = self.client.get("/usuarios/cadastrar")
+        self.assertEqual(resposta.status_code, 200)
+
+        resposta = self.client.post("/usuarios/cadastrar", data={
+            "nome": "Novo Usuário",
+            "usuario": "novo.usuario",
+            "senha": "senha-segura",
+            "confirmar_senha": "senha-segura",
+            "csrf_token": self.obter_token(),
+        })
+        self.assertEqual(resposta.status_code, 302)
+        self.assertIn("/login", resposta.headers["Location"])
 
     def test_perfil_exige_login_e_mostra_dados(self):
         resposta = self.client.get("/perfil")

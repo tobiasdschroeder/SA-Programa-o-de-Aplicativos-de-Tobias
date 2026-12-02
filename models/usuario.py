@@ -1,6 +1,7 @@
 """Modelo e persistência dos usuários do sistema.
 
-Classe e repositório responsáveis pelo cadastro, hash e autenticação de usuários.
+Este módulo cria a tabela usuarios, valida dados, gera hashes e executa operações
+SQL parametrizadas para cadastro, autenticação, atualização e exclusão.
 """
 
 import sqlite3

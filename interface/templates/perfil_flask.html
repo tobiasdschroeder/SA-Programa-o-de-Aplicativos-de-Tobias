@@ -45,6 +45,7 @@
                 <div class="flash-message {{ category }}" role="alert">{{ message }}</div>
                 {% endfor %}
             </div>
+            {# Bloco: edição segura do perfil e confirmação da exclusão permanente da conta. #}
             <form method="post" action="{{ url_for('auth.perfil') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="form-grid profile-form">

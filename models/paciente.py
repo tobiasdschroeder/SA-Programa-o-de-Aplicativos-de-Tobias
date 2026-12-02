@@ -38,15 +38,17 @@ def validar_data(valor):
     elif isinstance(valor, date):
         data = valor
     else:
-        data = None
-        for formato in ("%d/%m/%Y", "%Y-%m-%d"):
-            try:
-                data = datetime.strptime(str(valor).strip(), formato).date()
-                break
-            except ValueError:
-                continue
-        if data is None:
+        texto = str(valor).strip()
+        if re.fullmatch(r"[0-9]{2}/[0-9]{2}/[0-9]{4}", texto):
+            formato = "%d/%m/%Y"
+        elif re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", texto):
+            formato = "%Y-%m-%d"
+        else:
             raise ValueError("Data inválida. Use DD/MM/AAAA ou AAAA-MM-DD.")
+        try:
+            data = datetime.strptime(texto, formato).date()
+        except ValueError:
+            raise ValueError("Data inválida. Informe uma data existente.")
     if data > date.today():
         raise ValueError("Data de nascimento não pode ser futura.")
     return data
@@ -91,7 +93,7 @@ def validar_inteiro(valor):
 class Paciente:
     # Agrupa os dados validados e fornece representações para tela e banco.
     def __init__(self, paciente_id, nome, cpf, data_nascimento, telefone, endereco,
-                 tipo_sanguineo=None, status=STATUS_ATIVO):
+        tipo_sanguineo=None, status=STATUS_ATIVO):
         self.id = validar_inteiro(paciente_id)
         self.nome = validar_texto(nome, "Nome completo")
         self.cpf = validar_cpf(cpf)
@@ -138,23 +140,82 @@ class SQLitePacienteRepository:
 
     def _inicializar(self):
         with self._conectar() as conexao:
+            conexao.execute("DROP INDEX IF EXISTS uq_pacientes_telefone_ativo")
+            conexao.execute("DROP INDEX IF EXISTS idx_pacientes_cpf")
+
             conexao.execute("""
                 CREATE TABLE IF NOT EXISTS pacientes (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    nome TEXT NOT NULL, cpf TEXT NOT NULL UNIQUE,
-                    data_nascimento TEXT NOT NULL, telefone TEXT NOT NULL,
-                    endereco TEXT NOT NULL, tipo_sanguineo TEXT,
+                    nome TEXT NOT NULL CHECK (length(trim(nome)) > 0),
+                    cpf TEXT NOT NULL UNIQUE,
+                    data_nascimento TEXT NOT NULL CHECK (
+                        length(data_nascimento) = 10
+                        AND data_nascimento GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+                        AND date(data_nascimento, '+0 days') IS NOT NULL
+                        AND date(data_nascimento, '+0 days') = data_nascimento
+                    ),
+                    telefone TEXT NOT NULL CHECK (length(trim(telefone)) > 0),
+                    endereco TEXT NOT NULL CHECK (length(trim(endereco)) > 0),
+                    tipo_sanguineo TEXT CHECK (
+                        tipo_sanguineo IS NULL OR tipo_sanguineo IN
+                        ('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-')
+                    ),
                     status TEXT NOT NULL CHECK (status IN ('ativo', 'inativo'))
                 )
             """)
-            conexao.execute("""
-                CREATE TABLE IF NOT EXISTS transacoes (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    paciente_id INTEGER NOT NULL,
-                    operacao TEXT NOT NULL,
-                    registrada_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-                )
-            """)
+
+            existe_transacoes = conexao.execute("""
+                SELECT 1 FROM sqlite_master
+                WHERE type = 'table' AND name = 'transacoes'
+            """).fetchone()
+
+            if existe_transacoes:
+                colunas = conexao.execute("PRAGMA table_info(transacoes)").fetchall()
+                definicao = conexao.execute("""
+                    SELECT sql FROM sqlite_master
+                    WHERE type = 'table' AND name = 'transacoes'
+                """).fetchone()
+                sql_definicao = (definicao[0] if definicao else "").upper()
+                precisa_recriar = any(
+                    coluna[1] == "paciente_id" and coluna[3] == 0
+                    for coluna in colunas
+                ) or "CHECK" not in sql_definicao
+            else:
+                precisa_recriar = False
+
+            if precisa_recriar:
+                conexao.execute("ALTER TABLE transacoes RENAME TO transacoes_legacy")
+                conexao.execute("""
+                    CREATE TABLE transacoes (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        paciente_id INTEGER NOT NULL,
+                        operacao TEXT NOT NULL CHECK (
+                            operacao IN ('CADASTRO', 'ATUALIZACAO', 'INATIVACAO', 'EXCLUSAO')
+                        ),
+                        registrada_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    )
+                """)
+                conexao.execute("""
+                    INSERT INTO transacoes (id, paciente_id, operacao, registrada_em)
+                    SELECT id, paciente_id, operacao, registrada_em
+                    FROM transacoes_legacy
+                    WHERE paciente_id IS NOT NULL
+                """)
+                conexao.execute("DROP TABLE transacoes_legacy")
+            else:
+                conexao.execute("""
+                    CREATE TABLE IF NOT EXISTS transacoes (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        paciente_id INTEGER NOT NULL,
+                        operacao TEXT NOT NULL CHECK (
+                            operacao IN ('CADASTRO', 'ATUALIZACAO', 'INATIVACAO', 'EXCLUSAO')
+                        ),
+                        registrada_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    )
+                """)
+
+            conexao.execute("CREATE INDEX IF NOT EXISTS idx_pacientes_status ON pacientes(status)")
+            conexao.execute("CREATE INDEX IF NOT EXISTS idx_transacoes_paciente ON transacoes(paciente_id)")
 
     def listar(self):
         with self._conectar() as conexao:
@@ -174,10 +235,11 @@ class SQLitePacienteRepository:
     def salvar(self, registro, operacao):
         with self._conectar() as conexao:
             if operacao == "CADASTRO":
-                conexao.execute("""
-                    INSERT INTO pacientes (id, nome, cpf, data_nascimento, telefone, endereco, tipo_sanguineo, status)
-                    VALUES (:id, :nome, :cpf, :data_nascimento, :telefone, :endereco, :tipo_sanguineo, :status)
+                cursor = conexao.execute("""
+                    INSERT INTO pacientes (nome, cpf, data_nascimento, telefone, endereco, tipo_sanguineo, status)
+                    VALUES (:nome, :cpf, :data_nascimento, :telefone, :endereco, :tipo_sanguineo, :status)
                 """, registro)
+                paciente_id = cursor.lastrowid
             else:
                 cursor = conexao.execute("""
                     UPDATE pacientes SET nome=:nome, cpf=:cpf, data_nascimento=:data_nascimento,
@@ -186,12 +248,22 @@ class SQLitePacienteRepository:
                 """, registro)
                 if cursor.rowcount == 0:
                     raise ValueError("Paciente não encontrado para persistir a alteração.")
-            conexao.execute("INSERT INTO transacoes (paciente_id, operacao) VALUES (?, ?)", (registro["id"], operacao))
+                paciente_id = registro["id"]
+            conexao.execute(
+                "INSERT INTO transacoes (paciente_id, operacao) VALUES (?, ?)",
+                (paciente_id, operacao),
+            )
+            return paciente_id
 
     def excluir(self, paciente_id):
         with self._conectar() as conexao:
-            conexao.execute("INSERT INTO transacoes (paciente_id, operacao) VALUES (?, 'EXCLUSAO')", (paciente_id,))
-            conexao.execute("DELETE FROM pacientes WHERE id = ?", (paciente_id,))
+            cursor = conexao.execute("DELETE FROM pacientes WHERE id = ?", (int(paciente_id),))
+            if cursor.rowcount == 0:
+                raise ValueError("Paciente não encontrado para exclusão.")
+            conexao.execute(
+                "INSERT INTO transacoes (paciente_id, operacao) VALUES (?, 'EXCLUSAO')",
+                (int(paciente_id),),
+            )
 
 
 class PacienteManager:
@@ -255,8 +327,9 @@ class PacienteManager:
             }
             if self.verificar_paciente_cadastrado(dados["cpf"]):
                 return {"sucesso": False, "mensagem": f"O CPF {dados['cpf']} já está cadastrado."}
-            paciente = Paciente(self._novo_id(), **dados)
-            self.repositorio.salvar(paciente.to_record(), "CADASTRO")
+            paciente_temporario = Paciente(1, **dados)
+            paciente_id = self.repositorio.salvar(paciente_temporario.to_record(), "CADASTRO")
+            paciente = Paciente(paciente_id, **dados)
             self.pacientes.append(paciente)
             return {"sucesso": True, "mensagem": "Paciente cadastrado com sucesso.", "paciente": paciente.to_dict()}
         except (ValueError, sqlite3.IntegrityError) as erro:
@@ -284,14 +357,15 @@ class PacienteManager:
         if desconhecidos:
             return {"sucesso": False, "mensagem": f"Campo desconhecido: {next(iter(desconhecidos))}"}
         validadores = {"nome": lambda v: validar_texto(v, "Nome completo"), "cpf": validar_cpf,
-                       "data_nascimento": validar_data, "telefone": validar_telefone,
-                       "endereco": lambda v: validar_texto(v, "Endereço"),
-                       "tipo_sanguineo": validar_tipo_sanguineo, "status": validar_status}
+        "data_nascimento": validar_data, "telefone": validar_telefone,
+        "endereco": lambda v: validar_texto(v, "Endereço"),
+        "tipo_sanguineo": validar_tipo_sanguineo, "status": validar_status}
         try:
             alteracoes = {campo: validadores[campo](valor) for campo, valor in dados.items()}
             novo_cpf = alteracoes.get("cpf", paciente.cpf)
             if novo_cpf != paciente.cpf and self.buscar_por_cpf(novo_cpf, True):
                 return {"sucesso": False, "mensagem": f"O CPF {novo_cpf} já está cadastrado."}
+            novo_telefone = alteracoes.get("telefone", paciente.telefone)
             anteriores = {campo: getattr(paciente, campo) for campo in alteracoes}
             status_anterior = paciente.status
             for campo, valor in alteracoes.items():
@@ -332,3 +406,5 @@ class PacienteManager:
         self.repositorio.excluir(paciente.id)
         self.pacientes.remove(paciente)
         return {"sucesso": True, "mensagem": "Paciente excluído permanentemente.", "paciente": dados}
+
+# Bloco: validações compartilhadas antes da criação da entidade ou da persistência.
