@@ -1,8 +1,7 @@
-"""Registro dos blueprints da aplicação.
+"""Registro central dos blueprints da aplicação.
 
-Centraliza o registro dos grupos de rotas da aplicação.
-
-Cada blueprint encapsula um conjunto de URLs relacionadas ao mesmo recurso."""
+Este módulo apenas organiza quais conjuntos de rotas serão anexados à instância Flask.
+"""
 
 from .auth import auth_bp
 from .dashboard import dashboard_bp

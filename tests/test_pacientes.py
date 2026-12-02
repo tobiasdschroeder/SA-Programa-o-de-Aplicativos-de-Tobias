@@ -10,6 +10,7 @@ from pathlib import Path
 from models.paciente import PacienteManager, SQLitePacienteRepository
 
 
+# Bloco: configuração isolada usada por todos os testes desta classe.
 class PacienteManagerTests(unittest.TestCase):
     def setUp(self):
         self.diretorio = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)

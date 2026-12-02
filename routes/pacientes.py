@@ -9,6 +9,7 @@ from flask import Blueprint, current_app, flash, render_template, request
 from .auth import login_required
 
 
+# Bloco: blueprint compartilhado por todas as páginas de pacientes.
 pacientes_bp = Blueprint("pacientes", __name__, url_prefix="/pacientes")
 
 
@@ -23,7 +24,7 @@ def cadastrar():
     resultado = None
     if request.method == "POST":
         dados = {campo: request.form.get(campo, "").strip()
-                 for campo in ("nome", "cpf", "data_nascimento", "telefone", "endereco", "tipo_sanguineo")}
+        for campo in ("nome", "cpf", "data_nascimento", "telefone", "endereco", "tipo_sanguineo")}
         resultado = obter_manager().cadastrar_paciente(dados)
         flash(resultado["mensagem"], "sucesso" if resultado["sucesso"] else "erro")
     return render_template("pacientes_flask.html", modo="cadastrar", resultado=resultado)
@@ -49,8 +50,8 @@ def listar():
     # Separa pacientes ativos e inativos para apresentação nas duas listas.
     manager = obter_manager()
     return render_template("pacientes_flask.html", modo="listar",
-                           ativos=manager.listar_pacientes(),
-                           inativos=manager.listar_pacientes_inativos())
+    ativos=manager.listar_pacientes(),
+    inativos=manager.listar_pacientes_inativos())
 
 
 @pacientes_bp.route("/atualizar", methods=["GET", "POST"])

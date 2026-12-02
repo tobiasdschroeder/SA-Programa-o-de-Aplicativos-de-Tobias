@@ -37,6 +37,7 @@ class RepositorioSemUsuariosTeste:
         return 0
 
 
+# Bloco: objetos fictícios substituem o banco real durante os testes web.
 class WebAuthTests(unittest.TestCase):
     def setUp(self):
         self.app = create_app({

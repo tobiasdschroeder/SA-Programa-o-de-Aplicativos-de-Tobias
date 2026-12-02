@@ -8,6 +8,7 @@ from app import create_app
 from models.paciente import PacienteManager, SQLitePacienteRepository
 
 
+# Bloco: banco temporário e repositórios fictícios evitam alterações reais.
 class RepositorioUsuarioTeste:
     """Repositório mínimo que permite autenticar uma conta fictícia nos testes."""
 

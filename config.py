@@ -28,4 +28,4 @@ class TestConfig(Config):
     TESTING = True
     SECRET_KEY = "chave-local-apenas-para-testes"
 
-# O diretório instance pertence à aplicação e guarda dados que não devem ser versionados.
+# Bloco: caminho raiz do projeto e diretório dedicado a arquivos persistentes da aplicação.

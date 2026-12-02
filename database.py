@@ -14,6 +14,8 @@ def get_database_path(app=None):
     return str(Path(__file__).resolve().parent / "instance" / "database.db")
 
 
+# Bloco: resolução do banco utilizado pela aplicação ou pelos testes.
+
 # Context manager: centraliza criação da pasta, transação, commit/rollback e fechamento seguro.
 @contextmanager
 def database_connection(app=None, caminho=None):

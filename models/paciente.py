@@ -407,4 +407,4 @@ class PacienteManager:
         self.pacientes.remove(paciente)
         return {"sucesso": True, "mensagem": "Paciente excluído permanentemente.", "paciente": dados}
 
-# Bloco: validações compartilhadas antes da criação da entidade ou da persistência.
+# Bloco: coordenação das regras de negócio, busca e operações CRUD.

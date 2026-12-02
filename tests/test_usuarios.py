@@ -7,6 +7,7 @@ from pathlib import Path
 from models.usuario import UsuarioRepository
 
 
+# Bloco: cada teste recebe uma pasta temporária com banco próprio.
 class UsuarioRepositoryTests(unittest.TestCase):
     def setUp(self):
         self.diretorio = tempfile.TemporaryDirectory()

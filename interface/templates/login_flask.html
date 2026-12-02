@@ -4,7 +4,8 @@
 {% block body %}
 <!-- Página de login: envia credenciais e token CSRF para a rota de autenticação. -->
 <main class="login-card">
-    <header class="login-brand"><span class="brand-mark">NH</span><span><strong>NEXO HOSPITALAR</strong><small>Sistema hospitalar</small></span></header>
+    <header class="login-brand"><span class="brand-mark">NH</span><span><strong>NEXO HOSPITALAR</strong><small>Sistema
+                hospitalar</small></span></header>
     <div class="login-body">
         <p class="eyebrow">Acesso institucional</p>
         <h1>Sistema Hospitalar</h1>
@@ -14,11 +15,13 @@
             <div class="flash-message {{ category }}" role="alert">{{ message }}</div>
             {% endfor %}
         </div>
-        {# Bloco: formulário de credenciais protegido pelo token CSRF da sessão. #}
+        {# Bloco de autenticação: credenciais, token CSRF e link para cadastro. #}
         <form method="post" action="{{ url_for('auth.login') }}" class="login-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <div class="field"><label for="usuario">Usuário <span class="required">*</span></label><input id="usuario" name="usuario" type="text" autocomplete="username" required></div>
-            <div class="field"><label for="senha">Senha <span class="required">*</span></label><input id="senha" name="senha" type="password" autocomplete="current-password" required></div>
+            <div class="field"><label for="usuario">Usuário <span class="required">*</span></label><input id="usuario"
+                    name="usuario" type="text" autocomplete="username" required></div>
+            <div class="field"><label for="senha">Senha <span class="required">*</span></label><input id="senha"
+                    name="senha" type="password" autocomplete="current-password" required></div>
             <button class="btn btn-primary" type="submit">Entrar</button>
             <a class="btn btn-secondary cadastro-link" href="{{ url_for('auth.cadastrar_usuario') }}">Cadastrar-se</a>
         </form>

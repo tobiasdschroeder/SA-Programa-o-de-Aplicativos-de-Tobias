@@ -2,8 +2,10 @@
 -- Este arquivo é documentação do esquema utilizado pela aplicação.
 -- A persistência real ocorre no arquivo configurado em instance/database.db.
 
+-- Início da criação das estruturas permanentes.
 BEGIN;
 
+-- Tabela principal de pacientes com chave primária gerada pelo SQLite.
 CREATE TABLE IF NOT EXISTS pacientes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nome TEXT NOT NULL CHECK (length(trim(nome)) > 0),

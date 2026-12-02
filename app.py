@@ -1,4 +1,11 @@
-"""Ponto de entrada da aplicação Flask do sistema hospitalar."""
+"""Ponto de entrada da aplicação Flask do sistema hospitalar.
+
+Responsabilidades deste módulo:
+- criar e configurar a instância Flask;
+- inicializar repositórios persistentes;
+- registrar rotas; e
+- proteger operações que alteram dados.
+"""
 
 import os
 
@@ -28,8 +35,7 @@ def create_app(test_config=None):
     if not app.config.get("SECRET_KEY"):
         app.config["SECRET_KEY"] = "chave-local-apenas-para-testes" if app.config.get("TESTING") else "chave-local-apenas-para-desenvolvimento"
 
-    # Bloco: configuração de segurança e repositórios usados pela aplicação.
-    # Carrega configurações padrão e permite que testes substituam valores específicos.
+    # Bloco: carrega configurações e resolve a chave secreta usada na sessão.
     repositorio = test_config.get("USUARIO_REPOSITORY") if test_config else None
     app.config["USUARIO_REPOSITORY"] = repositorio or UsuarioRepository(app.config["DATABASE"])
 
@@ -38,6 +44,7 @@ def create_app(test_config=None):
         repositorio=SQLitePacienteRepository(app.config["DATABASE"])
     )
 
+    # Bloco: conecta os blueprints, disponibiliza o token CSRF e instala handlers HTTP.
     register_routes(app)
     app.jinja_env.globals["csrf_token"] = gerar_csrf
 

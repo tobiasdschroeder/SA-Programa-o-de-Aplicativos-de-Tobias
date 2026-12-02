@@ -38,7 +38,8 @@ class UsuarioRepository:
         if not nome or not usuario or not senha:
             raise ValueError("Nome, usuário e senha são obrigatórios.")
         if len(usuario) < 3:
-            raise ValueError("O nome de usuário deve ter pelo menos 3 caracteres.")
+            raise ValueError(
+                "O nome de usuário deve ter pelo menos 3 caracteres.")
         if len(senha) < 8:
             raise ValueError("A senha deve ter pelo menos 8 caracteres.")
         with database_connection(caminho=self.caminho) as conexao:
@@ -77,7 +78,8 @@ class UsuarioRepository:
 
     def contar_usuarios(self):
         with database_connection(caminho=self.caminho) as conexao:
-            registro = conexao.execute("SELECT COUNT(*) AS total FROM usuarios").fetchone()
+            registro = conexao.execute(
+                "SELECT COUNT(*) AS total FROM usuarios").fetchone()
             return int(registro["total"])
 
     def atualizar_usuario(self, usuario_id, nome, usuario, senha=None):
@@ -86,7 +88,8 @@ class UsuarioRepository:
         if not nome or not usuario:
             raise ValueError("Nome e usuário são obrigatórios.")
         if len(usuario) < 3:
-            raise ValueError("O nome de usuário deve ter pelo menos 3 caracteres.")
+            raise ValueError(
+                "O nome de usuário deve ter pelo menos 3 caracteres.")
         if senha:
             senha = str(senha)
             if len(senha) < 8:
@@ -94,12 +97,17 @@ class UsuarioRepository:
         with database_connection(caminho=self.caminho) as conexao:
             try:
                 if senha:
-                    conexao.execute("UPDATE usuarios SET nome = ?, usuario = ?, senha_hash = ? WHERE id = ?", (nome, usuario, generate_password_hash(senha), int(usuario_id)))
+                    conexao.execute("UPDATE usuarios SET nome = ?, usuario = ?, senha_hash = ? WHERE id = ?", (
+                        nome, usuario, generate_password_hash(senha), int(usuario_id)))
                 else:
-                    conexao.execute("UPDATE usuarios SET nome = ?, usuario = ? WHERE id = ?", (nome, usuario, int(usuario_id)))
+                    conexao.execute(
+                        "UPDATE usuarios SET nome = ?, usuario = ? WHERE id = ?", (nome, usuario, int(usuario_id)))
             except sqlite3.IntegrityError as erro:
                 raise ValueError("O usuário já está cadastrado.") from erro
 
     def excluir_usuario(self, usuario_id):
         with database_connection(caminho=self.caminho) as conexao:
-            conexao.execute("DELETE FROM usuarios WHERE id = ?", (int(usuario_id),))
+            conexao.execute("DELETE FROM usuarios WHERE id = ?",
+                            (int(usuario_id),))
+
+# Bloco: criação da tabela e operações persistentes de contas.
