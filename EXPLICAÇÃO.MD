@@ -195,11 +195,318 @@ Execute os testes:
 python -m unittest discover -s tests -v
 ```
 
-## Etapa 16 — Regras de manutenção
+## Etapa 15 — Instalação completa em outro computador (Windows)
 
-- Não inclua SQL concatenando valores fornecidos pelo usuário.
-- Mantenha validações no Python e restrições essenciais no banco.
-- Teste alterações em banco temporário antes do banco real.
-- Não apague `instance/database.db` em produção.
-- Preserve o CPF conforme as regras existentes.
-- Antes de mudar o banco, mantenha compatibilidade com dados antigos.
+A aplicação usa Python, Flask, Werkzeug, SQLite e pytest. O Python precisa ser instalado primeiro. `pip` é o instalador de bibliotecas do Python e não precisa ser instalado separadamente se o instalador oficial do Python já tiver sido instalado corretamente.
+
+### 15.1 — Instalar o Python
+
+1. Baixe o Python em https://www.python.org/downloads/.
+2. Execute o instalador.
+3. Marque a opção **Add python.exe to PATH**.
+4. Conclua a instalação.
+5. Feche e abra novamente o Prompt de Comando (CMD).
+
+Verifique a instalação:
+
+```bat
+python --version
+pip --version
+```
+
+Se `python` não funcionar, tente:
+
+```bat
+py --version
+py -m pip --version
+```
+
+Os exemplos abaixo podem usar `python`; caso esse comando não exista no CMD, substitua `python` por `py` e `python -m pip` por `py -m pip`.
+
+Não execute `pip install python`, pois Python não deve ser instalado como uma biblioteca do pip. Instale o programa Python pelo instalador oficial e depois use o pip para instalar as bibliotecas do projeto.
+
+### 15.2 — Copiar ou baixar o projeto
+
+Coloque os arquivos do projeto em uma pasta local. No CMD, acesse a pasta que contém `app.py`, por exemplo:
+
+```bat
+cd /d "C:\CAMINHO\DA\PASTA\SA-Programa-o-de-Aplicativos-de-Tobias"
+```
+
+Confirme que o projeto foi encontrado:
+
+```bat
+dir
+```
+
+A pasta precisa mostrar arquivos como `app.py`, `requirements.txt`, `config.py`, `database.py` e as pastas `routes`, `models` e `interface`.
+
+### 15.3 — Criar e ativar um ambiente virtual
+
+Um ambiente virtual evita que as bibliotecas de projetos diferentes sejam misturadas.
+
+```bat
+python -m venv .venv
+.venv\Scripts\activate.bat
+```
+
+Quando o ambiente estiver ativo, o início da linha do CMD mostrará `(.venv)`. Em cada novo CMD, o ambiente precisa ser ativado novamente:
+
+```bat
+.venv\Scripts\activate.bat
+```
+
+Para desativar:
+
+```bat
+deactivate
+```
+
+### 15.4 — Instalar as bibliotecas necessárias
+
+Todas as bibliotecas já estão listadas em `requirements.txt`. Instale-as uma única vez dentro do ambiente virtual:
+
+```bat
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+As dependências principais são:
+
+- **Flask**: servidor web, rotas, sessões, formulários, templates e respostas HTTP;
+- **Werkzeug**: recursos usados pelo Flask, incluindo proteção de senhas e utilitários HTTP;
+- **pytest**: execução alternativa dos testes automatizados;
+- **SQLite**: banco de dados usado pelo sistema e já incluído na biblioteca padrão do Python, portanto não exige instalação separada;
+- **Jinja** e outras dependências auxiliares: são instaladas automaticamente junto com Flask.
+
+Bibliotecas que podem ser instaladas individualmente, caso seja necessário, são:
+
+```bat
+python -m pip install "Flask>=3.0,<4.0"
+python -m pip install "Werkzeug>=3.0,<4.0"
+python -m pip install "pytest>=8.0,<9.0"
+```
+
+Normalmente, não é necessário executar esses três comandos separados: o arquivo `requirements.txt` instala tudo.
+
+Para confirmar as bibliotecas instaladas:
+
+```bat
+python -m pip show Flask
+python -m pip show Werkzeug
+python -m pip show pytest
+python -m pip freeze
+```
+
+## Etapa 16 — Configuração antes de iniciar
+
+O sistema cria automaticamente o banco SQLite em `instance\database.db` e cria a pasta `instance` caso ela não exista.
+
+Para executar no ambiente local de desenvolvimento, configure a chave secreta no CMD:
+
+```bat
+set FLASK_SECRET_KEY=troque-esta-chave-por-uma-chave-local-segura
+set FLASK_ENV=development
+```
+
+A variável `FLASK_SECRET_KEY` é usada para assinar os cookies da sessão. Não use a chave padrão em um servidor público e não compartilhe uma chave real com outras pessoas.
+
+A variável `DATABASE_PATH` é opcional. Para usar um banco diferente da pasta padrão:
+
+```bat
+set DATABASE_PATH=C:\caminho\completo\banco.db
+```
+
+Para verificar as variáveis configuradas no CMD:
+
+```bat
+echo %FLASK_SECRET_KEY%
+echo %FLASK_ENV%
+echo %DATABASE_PATH%
+```
+
+No Prompt de Comando, essas configurações valem apenas para a sessão atual. Elas devem ser configuradas novamente ao abrir outro CMD.
+
+## Etapa 17 — Iniciar o sistema
+
+Dentro da pasta do projeto e com o ambiente virtual ativo:
+
+```bat
+python app.py
+```
+
+O terminal mostrará um endereço local semelhante a:
+
+```text
+http://127.0.0.1:5000
+```
+
+Abra esse endereço no navegador. Não feche o CMD enquanto estiver usando o sistema.
+
+Para parar o servidor, pressione `CTRL+C` no CMD.
+
+Para iniciar novamente em outra sessão:
+
+```bat
+cd /d "C:\CAMINHO\DA\PASTA\SA-Programa-o-de-Aplicativos-de-Tobias"
+.venv\Scripts\activate.bat
+set FLASK_SECRET_KEY=troque-esta-chave-por-uma-chave-local-segura
+set FLASK_ENV=development
+python app.py
+```
+
+## Etapa 18 — Usar o sistema pela primeira vez
+
+1. Abra `http://127.0.0.1:5000` ou o endereço exibido pelo Flask.
+2. A aplicação abrirá a página de login ou redirecionará para o cadastro público, conforme o estado inicial.
+3. Crie o primeiro usuário com nome de usuário e senha válidos.
+4. Após autenticar, acesse o painel inicial.
+5. Use o menu para cadastrar, listar, consultar, editar, desativar ou excluir pacientes.
+
+Comportamento importante:
+
+- o primeiro usuário pode ser criado pelo fluxo público;
+- contas posteriores exigem uma sessão autenticada;
+- a senha é armazenada usando hash e não é salva em texto puro;
+- operações administrativas precisam do token CSRF incluído automaticamente pelos formulários;
+- a exclusão permanente só deve ser feita com cuidado;
+- os dados são persistidos no SQLite e continuam após fechar o servidor;
+- não apague `instance\database.db` enquanto estiver testando dados que devem ser preservados.
+
+## Etapa 19 — Executar testes
+
+Para executar todos os testes com pytest:
+
+```bat
+pytest -v
+```
+
+Para executar a descoberta padrão de testes com unittest:
+
+```bat
+python -m unittest discover -s tests -v
+```
+
+Os testes usam bancos temporários e não devem alterar os dados reais do usuário. Se um teste falhar, leia a primeira mensagem de erro completa no terminal e execute novamente depois de corrigir o problema.
+
+## Etapa 20 — Comandos úteis de manutenção
+
+Atualizar o pip:
+
+```bat
+python -m pip install --upgrade pip
+```
+
+Reinstalar todas as dependências:
+
+```bat
+python -m pip install --force-reinstall -r requirements.txt
+```
+
+Verificar arquivos e localização atual:
+
+```bat
+dir
+cd
+```
+
+Excluir o ambiente virtual antigo e criar um novo:
+
+```bat
+deactivate
+rmdir /s /q .venv
+python -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+O comando `rmdir` apaga o ambiente virtual, não apaga o banco de dados nem o código-fonte.
+
+## Etapa 21 — Solução de problemas
+
+### `python` não é reconhecido
+
+Instale o Python e marque **Add python.exe to PATH**, reinicie o CMD e tente:
+
+```bat
+py --version
+py -m pip --version
+```
+
+Se funcionar, use `py` no lugar de `python`, por exemplo:
+
+```bat
+py -m venv .venv
+py app.py
+```
+
+### `pip` não é reconhecido
+
+Use o pip associado ao Python:
+
+```bat
+python -m pip install -r requirements.txt
+```
+
+### `No module named flask`
+
+Confirme que o ambiente foi ativado e execute:
+
+```bat
+.venv\Scripts\activate.bat
+python -m pip install -r requirements.txt
+python app.py
+```
+
+### `Port 5000 is in use` ou porta ocupada
+
+Feche outro servidor Flask que esteja em execução ou altere temporariamente o comando no código para usar outra porta. Uma alternativa é encerrar processos existentes no gerenciador de tarefas do Windows.
+
+### Página não abre no navegador
+
+Confirme que o servidor continua aberto no CMD e que o endereço é exatamente o mostrado no terminal. Normalmente será `http://127.0.0.1:5000`.
+
+### Banco de dados não abre ou causa erro de acesso
+
+Confirme que a pasta `instance` existe e que o Windows não bloqueou a pasta do projeto. Não abra o mesmo banco SQLite em vários programas que possam impedir o acesso.
+
+### Configuração perdida ao abrir outro CMD
+
+Ative o ambiente virtual e configure novamente:
+
+```bat
+.venv\Scripts\activate.bat
+set FLASK_SECRET_KEY=troque-esta-chave-por-uma-chave-local-segura
+set FLASK_ENV=development
+python app.py
+```
+
+## Etapa 22 — Uso seguro em ambiente real
+
+- Use uma chave secreta longa e aleatória para `FLASK_SECRET_KEY`.
+- Nunca exponha o servidor com `app.run(debug=True)` em uma rede pública.
+- Não use dados reais de pacientes durante testes escolares.
+- Configure HTTPS e um servidor de produção antes de publicar dados sensíveis.
+- Faça cópia de segurança de `instance\database.db` antes de atualizar ou restaurar o sistema.
+- Não compartilhe senhas nem a chave secreta da aplicação.
+
+## Resumo rápido de execução
+
+Instale as dependências:
+
+```text
+pip install -r requirements.txt
+```
+
+Configure as variáveis de ambiente necessárias e execute:
+
+```text
+python app.py
+```
+
+Execute os testes:
+
+```text
+python -m unittest discover -s tests -v
+```
