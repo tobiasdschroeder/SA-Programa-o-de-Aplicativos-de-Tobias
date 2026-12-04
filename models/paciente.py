@@ -115,6 +115,7 @@ class Paciente:
         return {
             "id": self.id, "nome": self.nome, "cpf": self.cpf,
             "data_nascimento": self.data_nascimento.strftime("%d/%m/%Y"),
+            "data_nascimento_iso": self.data_nascimento.isoformat(),
             "telefone": self.telefone, "endereco": self.endereco,
             "tipo_sanguineo": self.tipo_sanguineo, "status": self.status,
             "idade": self.idade,

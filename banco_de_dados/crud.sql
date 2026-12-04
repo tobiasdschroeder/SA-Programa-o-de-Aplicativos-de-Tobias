@@ -1,3 +1,16 @@
+-- CRUD parametrizado de usuários.
+-- A senha deve ser armazenada pela aplicação como hash (senha_hash).
+INSERT INTO usuarios (nome, usuario, senha_hash, ativo)
+VALUES (:nome, :usuario, :senha_hash, :ativo);
+
+SELECT id, nome, usuario, ativo FROM usuarios;
+
+UPDATE usuarios
+SET nome = :nome, usuario = :usuario, senha_hash = :senha_hash
+WHERE id = :id;
+
+DELETE FROM usuarios WHERE id = :id;
+
 -- CRUD parametrizado da entidade pacientes.
 -- Os parâmetros com ':' devem ser enviados em um dicionário pela aplicação.
 

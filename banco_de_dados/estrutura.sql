@@ -35,6 +35,15 @@ CREATE TABLE IF NOT EXISTS transacoes (
     registrada_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Cadastro público ou autenticado usa a mesma estrutura persistente.
+CREATE TABLE IF NOT EXISTS usuarios (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    usuario TEXT NOT NULL UNIQUE,
+    senha_hash TEXT NOT NULL,
+    ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1))
+);
+
 CREATE INDEX IF NOT EXISTS idx_pacientes_status ON pacientes(status);
 CREATE INDEX IF NOT EXISTS idx_transacoes_paciente ON transacoes(paciente_id);
 

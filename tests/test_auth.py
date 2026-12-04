@@ -145,20 +145,6 @@ class WebAuthTests(unittest.TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertIn("Cadastrar-se", resposta.get_data(as_text=True))
 
-    def test_visitante_pode_cadastrar_com_conta_existente(self):
-        resposta = self.client.get("/usuarios/cadastrar")
-        self.assertEqual(resposta.status_code, 200)
-
-        resposta = self.client.post("/usuarios/cadastrar", data={
-            "nome": "Novo Usuário",
-            "usuario": "novo.usuario",
-            "senha": "senha-segura",
-            "confirmar_senha": "senha-segura",
-            "csrf_token": self.obter_token(),
-        })
-        self.assertEqual(resposta.status_code, 302)
-        self.assertIn("/login", resposta.headers["Location"])
-
     def test_perfil_exige_login_e_mostra_dados(self):
         resposta = self.client.get("/perfil")
         self.assertIn("/login", resposta.headers["Location"])
@@ -186,6 +172,11 @@ class WebAuthTests(unittest.TestCase):
         conteudo = resposta.get_data(as_text=True)
         self.assertIn("profile-menu", conteudo)
         self.assertIn("Meu perfil", conteudo)
+
+    def test_visitante_nao_cadastra_conta_quando_ja_existe_usuario(self):
+        resposta = self.client.get("/usuarios/cadastrar")
+        self.assertEqual(resposta.status_code, 302)
+        self.assertIn("/login", resposta.headers["Location"])
 
 
 if __name__ == "__main__":

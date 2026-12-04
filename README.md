@@ -59,55 +59,36 @@ específicos e instrumentos de avaliação serão comunicados pelo professor.
 Esses itens sintetizam as capacidades do bloco; **não substituem o enunciado
 nem os critérios de avaliação comunicados em aula**.
 
-## Estrutura do repositório
+## Estrutura atual do repositório
 
 ```text
 .
-├── Comentários.md
-├── README.md
-├── documentos/
-│   └── SA_INTEGRAL.md
-├── codigo/
-│   ├── __init__.py
-│   ├── app.py
-│   ├── gerenciador.py
-│   ├── modelos.py
-│   ├── persistencia.py
-│   ├── validacoes.py
-│   ├── test_app.py
-│   └── test_gerenciador.py
+├── app.py                         # fábrica da aplicação Flask
+├── config.py                      # configurações e caminho do banco
+├── database.py                    # conexão SQLite compartilhada
+├── models/                        # usuários e regras/persistência de pacientes
+├── routes/                        # autenticação, dashboard e operações web
 ├── interface/
-│   ├── index.html
-│   ├── login.html
-│   ├── style.css
-│   ├── script.js
-│   └── README.md
+│   ├── templates/                 # páginas Jinja integradas ao Flask
+│   └── static/                    # CSS e JavaScript ativos
 ├── banco_de_dados/
-│   ├── estrutura.sql
-│   └── crud.sql
-└── .gitignore
+│   ├── estrutura.sql              # estrutura documentada
+│   └── crud.sql                   # exemplos parametrizados
+├── instance/database.db           # banco local criado pela aplicação
+├── tests/                         # testes unitários e web com dados fictícios
+├── documentos/SA_INTEGRAL.md
+└── README.md
 ```
 
-O repositório agora contém uma implementação Python para gerenciamento de
-pacientes e um protótipo visual HTML/CSS em `interface/`. O protótipo não se
-conecta ao Python: a aplicação existente funciona pelo terminal e ainda não
-possui rotas web ou autenticação. Consulte
-[a documentação da interface](interface/README.md) para ver o escopo e as
-limitações da integração.
+A aplicação é executada pelo Flask a partir de `app.py`. Os módulos em `models/`
+contêm entidades e persistência SQLite, enquanto `routes/` expõe login, perfil,
+dashboard e operações protegidas de pacientes. As páginas ficam em
+`interface/templates/`, com recursos visuais em `interface/static/`. O banco real
+de desenvolvimento é `instance/database.db`; os testes usam bancos temporários.
 
-- **`codigo/app.py`**: menu e interação pelo terminal.
-- **`codigo/gerenciador.py`**: regras de negócio e operações de pacientes.
-- **`codigo/modelos.py`** e **`codigo/validacoes.py`**: entidade e regras de validação.
-- **`codigo/persistencia.py`**: criação e acesso ao banco SQLite local.
-- **`codigo/test_*.py`**: testes automatizados do back-end.
-- **`interface/`**: páginas e estilos do protótipo; consulte seu README para
-	limitações.
-- **`banco_de_dados/`**: espaço reservado para scripts SQL; os arquivos ainda não
-	implementam o schema nem operações. O SQLite atual é criado por
-	`codigo/persistencia.py`.
-- **`documentos/SA_INTEGRAL.md`**: enunciado e capacidades institucionais da SA.
-
-A estrutura é um ponto de partida; o professor orientará possíveis ajustes.
+Os arquivos `interface/index.html`, `interface/style.css` e `interface/script.js`
+são artefatos legados da etapa estática anterior. Não fazem parte da integração
+Flask atual e devem ser ignorados na execução do sistema.
 
 ## Execução local atual do sistema Flask
 

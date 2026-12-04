@@ -66,3 +66,26 @@ Bloqueio da exclusao permanente de pacientes ativos.
 Uso de consultas parametrizadas.
 Registro de operacoes no banco.
 Testes usando dados ficticios e bancos temporarios.
+
+Registro da correção — 04/12/2026
+
+Prioridade alta: corrigida a edição de pacientes. O formulário agora contém endereço e tipo sanguíneo, e a data de nascimento é enviada ao campo HTML no formato ISO AAAA-MM-DD. Foi incluído um teste web específico para esses campos.
+
+Prioridade alta: definida a política de usuários. O primeiro usuário continua público; ao já existir pelo menos uma conta, o acesso a /usuarios/cadastrar exige login e a documentação já apresenta essa regra no README.
+
+Prioridade média: adicionada a tabela usuarios aos scripts SQL de estrutura e CRUD, mantendo a mesma configuração usada pelo UsuarioRepository (incluindo senha_hash e ativo).
+
+Prioridade média: atualizados o README principal e o README da interface para a arquitetura Flask atual, os templates, os recursos estáticos e o banco instance/database.db. Os arquivos antigos da raiz da interface foram mantidos somente como legados e claramente identificados.
+
+Prioridade média: a instância global app em app.py agora é criada sempre pela factory create_app(), em vez de depender das variáveis de ambiente.
+
+Comentários sobre cadastro administrativo foram ajustados para refletir que o primeiro cadastro é público e os posteriores exigem sessão.
+
+Resultado do reteste:
+- Suíte completa: 36 testes aprovados (anteriormente 35), com execução em ambiente Python/venv configurado.
+- Diagnósticos Pylance: nenhum erro encontrado na workspace.
+
+Pendências:
+- Não foi removida a pasta ou os arquivos legados da raiz da interface; eles foram mantidos para referência histórica, porque a revisão permitiu remover ou deixar claro no README. O README já deixa claro que não são utilizados pela aplicação atual.
+- Não foram realizadas alterações visuais além do preenchimento necessário da edição.
+- Não foi feito teste automatizado específico para execução dos scripts SQL em um banco vazio; a existência das tabelas continua coberta pelo repositório Python no teste de banco temporário.

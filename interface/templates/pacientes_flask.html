@@ -180,7 +180,16 @@
                     <div class="field"><label for="telefone">Telefone</label><input id="telefone" name="telefone"
                             value="{{ paciente.telefone }}"></div>
                     <div class="field"><label for="data_nascimento">Nascimento</label><input id="data_nascimento"
-                            name="data_nascimento" type="date" value="{{ paciente.data_nascimento }}"></div>
+                            name="data_nascimento" type="date" value="{{ paciente.data_nascimento_iso }}"></div>
+                    <div class="field full"><label for="endereco">Endereço</label><input id="endereco" name="endereco"
+                            value="{{ paciente.endereco }}"></div>
+                    <div class="field"><label for="tipo_sanguineo">Tipo sanguíneo</label><select id="tipo_sanguineo"
+                            name="tipo_sanguineo">
+                            <option value="" {% if not paciente.tipo_sanguineo %}selected{% endif %}>Não informado</option>
+                            {% for tipo in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+                            <option value="{{ tipo }}" {% if paciente.tipo_sanguineo == tipo %}selected{% endif %}>{{ tipo }}</option>
+                            {% endfor %}
+                        </select></div>
                     <div class="field"><label for="status">Status</label><select id="status" name="status">
                             <option value="ativo" {% if paciente.status=='ativo' %}selected{% endif %}>ativo</option>
                             <option value="inativo" {% if paciente.status=='inativo' %}selected{% endif %}>inativo

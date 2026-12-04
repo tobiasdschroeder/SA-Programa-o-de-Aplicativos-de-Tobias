@@ -69,7 +69,7 @@ def create_app(test_config=None):
     return app
 
 
-app = create_app() if os.environ.get("FLASK_SECRET_KEY") or os.environ.get("FLASK_ENV") == "development" else None
+app = create_app()
 
 
 if __name__ == "__main__":

@@ -86,6 +86,34 @@ class OperacoesPacienteWebTests(unittest.TestCase):
         })
         self.assertEqual(resposta.status_code, 400)
 
+    def test_edicao_exibe_iso_e_persiste_endereco_tipo_sanguineo(self):
+        self.assertEqual(self.autenticar().status_code, 302)
+        cadastro = self.client.post("/pacientes/cadastrar", data=self.dados_paciente())
+        self.assertEqual(cadastro.status_code, 200)
+
+        consulta = self.app.config["PACIENTE_MANAGER"].consultar_paciente("11111111111")
+        paciente_id = consulta["id"]
+
+        edicao = self.client.get(f"/pacientes/atualizar?paciente_id={paciente_id}")
+        html = edicao.get_data(as_text=True)
+        self.assertIn('name="data_nascimento" type="date" value="1990-05-10"', html)
+        self.assertIn('name="endereco"', html)
+        self.assertIn('name="tipo_sanguineo"', html)
+
+        resposta = self.client.post("/pacientes/atualizar", data={
+            "paciente_id": str(paciente_id),
+            "endereco": "Rua Atualizada, 200",
+            "tipo_sanguineo": "AB+",
+            "data_nascimento": "1991-06-11",
+            "csrf_token": self.token_csrf(),
+        })
+        self.assertEqual(resposta.status_code, 200)
+
+        atualizado = self.app.config["PACIENTE_MANAGER"].consultar_paciente(paciente_id)
+        self.assertEqual(atualizado["endereco"], "Rua Atualizada, 200")
+        self.assertEqual(atualizado["tipo_sanguineo"], "AB+")
+        self.assertEqual(atualizado["data_nascimento_iso"], "1991-06-11")
+
 
 if __name__ == "__main__":
     unittest.main()
